@@ -7,6 +7,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { db, init } from "./db.js";
 import * as core from "./core.js";
 import { genie } from "./agent.js";
+import { otp } from "./otp.js";
 
 const Profile = z.object({ diet: z.enum(["veg", "jain", "eggetarian", "nonveg"]), allergens: z.array(z.string()),
   city: z.enum(["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"]), budget: z.number().default(500),
@@ -70,5 +71,6 @@ app.all("/mcp", async (req, res) => {
   } catch (e) { console.error(e); if (!res.headersSent) res.status(500).end(); }
 });
 genie(app, mcp);
+await otp(app);
 await init();
 app.listen(process.env.PORT ?? 3000, () => console.log("Twiggy running"));

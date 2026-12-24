@@ -1,65 +1,41 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
 <style>
-:root{--plum:#3b1240;--chili:#d7263d;--haldi:#ffb703;--leaf:#1f7a4d;--rice:#fff8ea}
-*{box-sizing:border-box}body{margin:0;font:16px Mukta,sans-serif;background:var(--rice);color:var(--plum)}
-h1,h2{font-family:'Baloo 2',sans-serif;margin:0;line-height:1.1}
-input,select,button{font:inherit;padding:11px 14px;border:2px solid #e8d9c0;border-radius:10px;background:#fff;color:var(--plum);width:100%}
-button{background:var(--chili);border-color:var(--chili);color:#fff;font-weight:600;cursor:pointer;width:auto}button:disabled{opacity:.5}
-.ghost{background:none;color:var(--chili)}
-#auth{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
-.hero{background:var(--plum);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:center;gap:20px}
-.hero h1{font-size:56px;color:var(--haldi)}
-.plate{display:grid;grid-template-columns:repeat(3,110px);gap:14px}
-.plate span{height:110px;border-radius:50%;background:#fff;border:8px solid var(--haldi);display:grid;place-items:center;font-size:52px}
-.form{padding:48px;align-self:center;max-width:460px;width:100%;margin:auto;display:grid;gap:10px}
-header{display:flex;justify-content:space-between;align-items:center;background:var(--plum);color:var(--haldi);padding:12px 24px}
-#app{display:none}.wrap{display:grid;grid-template-columns:2fr 1fr;gap:20px;max-width:1100px;margin:20px auto;padding:0 16px}
-.chips{display:flex;gap:10px;overflow-x:auto;margin-bottom:12px}
-.chips button{background:#fff;color:var(--plum);border-color:var(--haldi);white-space:nowrap}
-#log{height:55vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;white-space:pre-wrap}
-.bot,.me{padding:10px 16px;border-radius:16px;max-width:80%}.bot{background:#fdeecb;align-self:flex-start}.me{background:var(--chili);color:#fff;align-self:flex-end}
-.tool{font-size:13px;color:var(--leaf)}
-form{display:flex;gap:10px;margin-top:12px}
-aside{background:#fff;border-radius:18px;padding:20px;border-top:10px solid var(--leaf);align-self:start}#cart{white-space:pre-line;margin-top:10px}
-@media(max-width:760px){#auth,.wrap{grid-template-columns:1fr}.hero{padding:28px}.plate{grid-template-columns:repeat(3,80px)}.plate span{height:80px;font-size:36px}.form{padding:24px}}
+body{margin:0;font:16px system-ui;background:#fff8ea;color:#3b1240}
+section{max-width:560px;margin:40px auto;padding:28px;background:#fff;border-radius:18px;border-top:12px solid #d7263d}
+h1{margin:0 0 8px;color:#d7263d}.food{font-size:40px;margin:8px 0}
+input,select,button{font:inherit;padding:12px;border:2px solid #e8d9c0;border-radius:10px;width:100%;box-sizing:border-box;margin-top:10px}
+button{background:#d7263d;color:#fff;border-color:#d7263d;cursor:pointer}[hidden]{display:none}
+#log{height:50vh;overflow:auto;white-space:pre-wrap}.me{text-align:right;color:#d7263d}.tool{color:#1f7a4d;font-size:13px}
+#cart{white-space:pre-line;background:#fdeecb;padding:12px;border-radius:10px}
 </style>
-<div id="auth">
- <section class="hero"><h1>Twiggy Genie</h1><p>Say what you’re craving. Genie finds it, checks your diet and allergens, and orders after you say yes.</p>
-  <div class="plate" aria-hidden="true"><span>🍛</span><span>🥘</span><span>🍜</span><span>🥗</span><span>🍕</span><span>🍨</span></div></section>
- <section class="form"><h2>Log in or sign up</h2>
-  <input id="email" type="email" placeholder="Email" aria-label="Email"><input id="password" type="password" placeholder="Password (8 or more characters)" aria-label="Password">
-  <button onclick="auth('login')">Log in</button>
-  <p>New here? Add your food preferences, then sign up.</p>
-  <select id="diet" aria-label="Diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select>
-  <select id="city" aria-label="City"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
-  <input id="allergens" placeholder="Allergens, e.g. peanut, dairy" aria-label="Allergens"><input id="budget" type="number" value="500" aria-label="Budget in rupees"><input id="address" placeholder="Address" aria-label="Address">
-  <button class="ghost" onclick="auth('signup')">Sign up</button></section>
-</div>
-<div id="app"><header><h2>🧞 Twiggy Genie</h2><button onclick="location.reload()">Log out</button></header>
- <div class="wrap"><main>
-  <div class="chips"><button onclick="ask('Spicy food under 300')">🌶️ Spicy under ₹300</button><button onclick="ask('South Indian breakfast')">🥞 South Indian</button><button onclick="ask('Something sweet')">🍨 Something sweet</button><button onclick="ask('Show my cart')">🛒 My cart</button></div>
-  <div id="log" aria-live="polite"><div class="bot">Namaste! What would you like to eat?</div></div>
-  <form onsubmit="chat(event)"><input id="msg" placeholder="Type your order" aria-label="Message"><button id="btn">Send</button></form></main>
-  <aside><h2>🛒 Your cart</h2><div id="cart">Nothing here yet. Ask Genie for a dish.</div></aside></div>
-</div>
+<section id="p1"><h1>Twiggy Genie</h1><div class="food">🍛 🥘 🍜 🍕 🍨</div><p>Log in or sign up with your email.</p>
+<input id="email" type="email" placeholder="Email"><button onclick="sendCode()">Send OTP</button>
+<div id="step2" hidden><input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"><button onclick="verify()">Verify OTP</button></div></section>
+<section id="p2" hidden><h1>Your food preferences</h1>
+<select id="diet"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option><option value="eggetarian">Eggetarian</option><option value="jain">Jain</option></select>
+<select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+<input id="allergens" placeholder="Allergens, e.g. peanut, dairy"><input id="budget" type="number" placeholder="Budget"><input id="address" placeholder="Address">
+<button onclick="save()">Continue to chat</button></section>
+<section id="p3" hidden><h1>🧞 Ask Genie</h1><div id="log"></div>
+<form onsubmit="chat(event)"><input id="msg" placeholder="Spicy food under 300"><button id="btn">Send</button></form><h3>🛒 Cart</h3><div id="cart">Empty</div></section>
 <script>
 let token;const $=id=>document.getElementById(id);
 const post=(url,body)=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(body)});
-function add(text,cls){const d=document.createElement("div");d.className=cls;d.textContent=text.replaceAll("**","");$("log").append(d);$("log").scrollTop=1e9}
-async function auth(kind){
- const profile={diet:$("diet").value,city:$("city").value,budget:+$("budget").value,address:$("address").value,allergens:$("allergens").value.split(",").map(x=>x.trim()).filter(Boolean)};
- const j=await(await post("/api/"+kind,{email:$("email").value,password:$("password").value,profile})).json();
- if(!j.token)return alert(kind==="login"?"Wrong email or password.":"Sign up failed. Use a new email and 8 or more characters.");
- token=j.token;$("auth").style.display="none";$("app").style.display="block"}
-function ask(t){if($("btn").disabled)return;$("msg").value=t;chat()}
-async function chat(e){e?.preventDefault();const message=$("msg").value;if(!message||$("btn").disabled)return;$("msg").value="";add(message,"me");$("btn").disabled=true;
+const show=id=>["p1","p2","p3"].forEach(p=>$(p).hidden=p!==id);
+async function call(url,body){const j=await(await post(url,body)).json();if(j.error){alert(j.error.startsWith("[")?"Check the details you entered.":j.error);throw 0}return j}
+async function sendCode(){await call("/api/otp/send",{email:$("email").value});$("step2").hidden=false;alert("OTP sent. Check your inbox and spam folder.")}
+async function verify(){const j=await call("/api/otp/verify",{email:$("email").value,code:$("code").value.trim()});token=j.token;
+ const p=j.profile;$("diet").value=p.diet;$("city").value=p.city;$("allergens").value=p.allergens.join(", ");$("budget").value=p.budget;$("address").value=p.address||"";show("p2")}
+async function save(){await call("/api/profile",{diet:$("diet").value,city:$("city").value,budget:+$("budget").value,address:$("address").value,
+ allergens:$("allergens").value.split(",").map(x=>x.trim()).filter(Boolean)});show("p3")}
+function add(t,c){const d=document.createElement("div");d.className=c;d.textContent=t.replaceAll("**","");$("log").append(d);$("log").scrollTop=1e9}
+async function chat(e){e.preventDefault();const message=$("msg").value;if(!message)return;$("msg").value="";add(message,"me");$("btn").disabled=true;
  try{const reader=(await post("/api/chat",{message})).body.pipeThrough(new TextDecoderStream()).getReader();let buf="";
  for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const events=buf.split("\n\n");buf=events.pop();
   for(const ev of events){const{type,data}=JSON.parse(ev.slice(6));
-   if(type==="text")add(data,"bot");
-   if(type==="tool")add("✓ "+({search_restaurants:"Searching restaurants",get_menu:"Reading the menu",add_to_cart:"Updating your cart",view_cart:"Checking your cart",preview_order:"Preparing your order preview",place_order:"Placing your order",track_order:"Tracking your order",cancel_order:"Cancelling your order"}[data.name]||data.name),"tool");
-   if(type==="cart")$("cart").textContent=data.items.length?data.items.map(i=>"🍽️ "+i.qty+" × "+i.name+"  ₹"+i.price).join("\n")+"\n\nTotal ₹"+data.total:"Nothing here yet. Ask Genie for a dish."}}
- }catch{add("Could not reach Genie. Send your message again.","bot")}
+   if(type==="text")add(data,"");
+   if(type==="tool")add("✓ "+data.name.replaceAll("_"," "),"tool");
+   if(type==="cart")$("cart").textContent=data.items.length?data.items.map(i=>i.qty+" × "+i.name+" ₹"+i.price).join("\n")+"\nTotal ₹"+data.total:"Empty"}}
+ }catch{add("Could not reach Genie. Please try again.","")}
  $("btn").disabled=false}
 </script>
