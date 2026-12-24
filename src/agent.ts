@@ -43,7 +43,7 @@ export function genie(app: any, mcp: (u: any) => any) {
           .map(x => ({ name: x.name, description: x.description, parametersJsonSchema: x.inputSchema }));
         for (let step = 0; step < 8; step++) {
           const model = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          const r = await retryFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
             method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
             body: JSON.stringify({ systemInstruction: { parts: [{ text: `${SYSTEM}\nProfile: ${JSON.stringify(u.profile)}` }] },
               contents: chat.history, tools: [{ functionDeclarations: tools }] }) });
@@ -67,4 +67,15 @@ export function genie(app: any, mcp: (u: any) => any) {
     } catch (e: any) { chat.history.length = start; send("text", `Error: ${e.message}`); }
     await client.close(); res.end();
   });
+}
+// Retry a busy model, then try a backup model
+async function retryFetch(url: string, options: RequestInit): Promise<Response> {
+  const backup = url.replace(/models\/[^:]+/, "models/gemini-3.5-flash-lite");
+  let r = await retryFetch((url, options);
+  for (const next of [url, backup, backup]) {
+    if (![429, 500, 503].includes(r.status)) break;
+    await new Promise(done => setTimeout(done, 3000));
+    r = await retryFetch((next, options);
+  }
+  return r;
 }
