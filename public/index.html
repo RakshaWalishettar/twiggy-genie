@@ -58,7 +58,7 @@ async function chat(e){e?.preventDefault();const message=$("msg").value;if(!mess
  for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const events=buf.split("\n\n");buf=events.pop();
   for(const ev of events){const{type,data}=JSON.parse(ev.slice(6));
    if(type==="text")add(data,"bot");
-   if(type==="tool")add("🔧 "+data.name+" "+JSON.stringify(data.args),"tool");
+   if(type==="tool")add("✓ "+({search_restaurants:"Searching restaurants",get_menu:"Reading the menu",add_to_cart:"Updating your cart",view_cart:"Checking your cart",preview_order:"Preparing your order preview",place_order:"Placing your order",track_order:"Tracking your order",cancel_order:"Cancelling your order"}[data.name]||data.name),"tool");
    if(type==="cart")$("cart").textContent=data.items.length?data.items.map(i=>"🍽️ "+i.qty+" × "+i.name+"  ₹"+i.price).join("\n")+"\n\nTotal ₹"+data.total:"Nothing here yet. Ask Genie for a dish."}}
  }catch{add("Could not reach Genie. Send your message again.","bot")}
  $("btn").disabled=false}
