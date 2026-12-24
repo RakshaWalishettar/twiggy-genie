@@ -68,14 +68,14 @@ export function genie(app: any, mcp: (u: any) => any) {
     await client.close(); res.end();
   });
 }
-// Retry a busy model, then try a backup model
+/// Retry a busy model, then try a backup model
 async function retryFetch(url: string, options: RequestInit): Promise<Response> {
   const backup = url.replace(/models\/[^:]+/, "models/gemini-3.5-flash-lite");
-    let r = await fetch(url, options);
+  let r = await fetch(url, options);
   for (const next of [url, backup, backup]) {
     if (![429, 500, 503].includes(r.status)) break;
     await new Promise(done => setTimeout(done, 3000));
-        r = await fetch(next, options);
+    r = await fetch(next, options);
   }
   return r;
 }
