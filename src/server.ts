@@ -6,12 +6,13 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { db, init } from "./db.js";
 import * as core from "./core.js";
+import { genie } from "./agent.js";
 
 const Profile = z.object({ diet: z.enum(["veg", "jain", "eggetarian", "nonveg"]), allergens: z.array(z.string()),
   city: z.enum(["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"]), budget: z.number().default(500),
   address: z.string().optional(), lat: z.number().optional(), lng: z.number().optional() });
 const token = () => randomBytes(32).toString("hex");
-const app = express(); app.use(express.json());
+const app = express(); app.use(express.json()); app.use(express.static("public"));
 const route = (path: string, fn: (b: any) => Promise<object>) => app.post(path, async (req, res) => {
   try { res.json(await fn(req.body)); } catch { res.status(400).json({ error: "Invalid request" }); }
 });
@@ -68,5 +69,6 @@ app.all("/mcp", async (req, res) => {
     await transport.handleRequest(req, res, req.body);
   } catch (e) { console.error(e); if (!res.headersSent) res.status(500).end(); }
 });
+genie(app, mcp);
 await init();
 app.listen(process.env.PORT ?? 3000, () => console.log("Twiggy running"));
