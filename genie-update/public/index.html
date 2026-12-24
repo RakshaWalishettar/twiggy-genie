@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<style>body{font:15px system-ui;max-width:900px;margin:auto;padding:16px}input,select,button{padding:8px;margin:3px}
+#app{display:none;gap:16px;flex-wrap:wrap}#log{height:60vh;overflow:auto;white-space:pre-wrap;border:1px solid #ccc;padding:10px}
+.me{text-align:right;color:#c2410c}.tool{color:#777;font:12px monospace}</style>
+<h2>Twiggy Genie</h2>
+<div id="auth"><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password (8+)">
+<p>For sign up: <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select>
+<select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+<input id="allergens" placeholder="Allergens: peanut, dairy"><input id="budget" type="number" value="500"><input id="address" placeholder="Address"></p>
+<button onclick="auth('signup')">Sign up</button><button onclick="auth('login')">Log in</button></div>
+<div id="app"><div style="flex:2;min-width:280px"><div id="log"></div><form onsubmit="chat(event)"><input id="msg" style="width:75%" placeholder="Spicy food under 300"><button id="btn">Send</button></form></div>
+<div style="flex:1;min-width:200px"><h3>Cart</h3><div id="cart">Empty</div></div></div>
+<script>
+let token;const $=id=>document.getElementById(id);
+const post=(url,body)=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(body)});
+function add(text,cls){const d=document.createElement("div");d.className=cls;d.textContent=text;$("log").append(d);$("log").scrollTop=1e9}
+async function auth(kind){const profile={diet:$("diet").value,city:$("city").value,budget:+$("budget").value,address:$("address").value,
+ allergens:$("allergens").value.split(",").map(x=>x.trim()).filter(Boolean)};
+ const j=await(await post("/api/"+kind,{email:$("email").value,password:$("password").value,profile})).json();
+ if(!j.token)return alert("Check your email and password (8+ characters)");
+ token=j.token;$("auth").style.display="none";$("app").style.display="flex"}
+async function chat(e){e.preventDefault();const message=$("msg").value;if(!message)return;$("msg").value="";add(message,"me");$("btn").disabled=true;
+ const reader=(await post("/api/chat",{message})).body.pipeThrough(new TextDecoderStream()).getReader();let buf="";
+ for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const events=buf.split("\n\n");buf=events.pop();
+  for(const ev of events){const{type,data}=JSON.parse(ev.slice(6));
+   if(type==="text")add(data,"");
+   if(type==="tool")add("→ "+data.name+" "+JSON.stringify(data.args),"tool");
+   if(type==="cart")$("cart").innerText=data.items.length?data.items.map(i=>i.qty+" × "+i.name+" ₹"+i.price).join("\n")+"\n\nTotal ₹"+data.total:"Empty"}}
+ $("btn").disabled=false}
+</script>
