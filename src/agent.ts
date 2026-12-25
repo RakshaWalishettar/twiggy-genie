@@ -48,6 +48,7 @@ export function genie(app: any, mcp: (u: any) => any) {
             body: JSON.stringify({ systemInstruction: { parts: [{ text: `${SYSTEM}\nProfile: ${JSON.stringify(u.profile)}` }] },
               contents: chat.history, tools: [{ functionDeclarations: tools }] }) });
           const j: any = await r.json();
+          if (j.usageMetadata) send("usage", j.usageMetadata);
           const content = j.candidates?.[0]?.content;
           if (!content?.parts) throw new Error(j.error?.message ?? "The model returned no answer");
           chat.history.push(content);
